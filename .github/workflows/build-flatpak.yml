@@ -25,15 +25,7 @@ jobs:
 
       - name: Add Flathub remote
         run: |
-          sudo flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
-
-      - name: Install Flatpak SDK
-        run: |
-          sudo flatpak install -y flathub org.gnome.Platform/x86_64/49
-          sudo flatpak install -y flathub org.gnome.Sdk/x86_64/49
-          sudo flatpak install -y flathub runtime/org.freedesktop.Sdk.Extension.rust-stable/x86_64/25.08
-          sudo flatpak install -y flathub runtime/org.freedesktop.Sdk.Compat.i386/x86_64/25.08
-          sudo flatpak install -y flathub runtime/org.freedesktop.Sdk.Extension.toolchain-i386/x86_64/25.08
+          flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
 
       - name: Generate Cargo sources
         run: |
@@ -41,7 +33,7 @@ jobs:
 
       - name: Build Flatpak
         run: |
-          flatpak-builder --repo=repo --force-clean build-dir moe.launcher.anime-games-launcher.yml
+          flatpak-builder --user --install-deps-from=flathub --repo=repo --force-clean build-dir moe.launcher.anime-games-launcher.yml
 
       - name: Create Flatpak bundle
         run: |
