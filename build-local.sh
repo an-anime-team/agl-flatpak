@@ -13,11 +13,11 @@ magick "$ICON" -resize 512x512 "$ICON"
 ./flatpak-builder-tools/cargo/flatpak-cargo-generator.py \
     anime-games-launcher/Cargo.lock -o cargo-sources.json
 
-flatpak-builder --user --force-clean --repo=repo \
+flatpak-builder --force-clean --repo=repo \
     --install-deps-from=flathub build-dir "$APP_ID.yml"
 
 flatpak build-bundle repo anime-games-launcher.flatpak "$APP_ID"
 
 if [ "${1:-}" = "--install" ]; then
-    flatpak install --user -y anime-games-launcher.flatpak
+    flatpak install -y anime-games-launcher.flatpak
 fi
