@@ -3,7 +3,7 @@ command: moe.launcher.anime-games-launcher
 rename-desktop-file: anime-games-launcher.desktop
 
 runtime: org.gnome.Platform
-runtime-version: '49'
+runtime-version: '51'
 sdk: org.gnome.Sdk
 sdk-extensions:
   - org.freedesktop.Sdk.Extension.rust-stable
@@ -128,6 +128,38 @@ modules:
         contents: |
           /app/lib32
           /app/lib/i386-linux-gnu
+
+  # install a bwrap-shim to workaround the launcher using bwrap to start games,
+  # since nested bwrap doesn't work.
+  - name: bwrap-shim
+    buildsystem: simple
+    build-commands:
+      - install -Dm755 bwrap /app/bin/bwrap
+    sources:
+      - type: inline
+        dest-filename: bwrap
+        contents: |
+          #!/bin/bash
+
+          [ "$#" -eq 0 ] && exit 0
+
+          # use real bwrap binary if it's not the launcher
+          if [ "$1" != "--ro-bind" ] || [ "$2" != "/" ] || [ "$3" != "/" ]; then
+              exec /usr/bin/bwrap "$@"
+          fi
+
+          # skip sandbox options
+          while [ "$#" -gt 0 ]; do
+              case "$1" in
+                  --ro-bind|--bind|--dev-bind-try) shift 3 ;;
+                  --dev|--proc|--tmpfs)            shift 2 ;;
+                  --)                              shift; break ;;
+                  --*)                             shift ;;
+                  *)                               break ;;
+              esac
+          done
+
+          [ "$#" -gt 0 ] && exec "$@"
 
   - name: p7zip
     buildsystem: simple
