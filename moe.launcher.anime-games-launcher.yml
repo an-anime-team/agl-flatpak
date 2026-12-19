@@ -144,9 +144,17 @@ modules:
           [ "$#" -eq 0 ] && exit 0
 
           # use real bwrap binary if it's not the launcher
-          if [ "$1" != "--ro-bind" ] || [ "$2" != "/" ] || [ "$3" != "/" ]; then
-              exec /usr/bin/bwrap "$@"
-          fi
+          args=("$@")
+          is_launcher=0
+
+          for ((i = 0; i + 2 < ${#args[@]}; i++)); do
+              if [ "${args[i]}" = "--ro-bind" ] && [ "${args[i+1]}" = "/" ] && [ "${args[i+2]}" = "/" ]; then
+                  is_launcher=1
+                  break
+              fi
+          done
+
+          [ "$is_launcher" -eq 0 ] && exec /usr/bin/bwrap "$@"
 
           # skip sandbox options
           while [ "$#" -gt 0 ]; do
